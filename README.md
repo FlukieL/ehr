@@ -62,12 +62,12 @@ ehr/
 │   └── workflows/
 │       └── jekyll-gh-pages.yml  # GitHub Pages deployment workflow
 ├── server.py                # Python Waitress server (recommended)
-├── server_basic.py          # Basic Python HTTP server
-├── server_waitress.py        # Alternative Waitress server implementation
+├── server_waitress.py       # Alternative Waitress server implementation
 ├── requirements.txt         # Python dependencies
 ├── manifest.json            # Web app manifest
-├── index.html               # Main HTML file
-└── favicon files            # Various favicon sizes and formats
+├── sw.js                     # Service worker (offline support + cache updates)
+├── index.html                # Main HTML file
+└── favicon files             # Various favicon sizes and formats
 ```
 
 ## Setup
@@ -342,4 +342,3 @@ For issues or questions, please check:
 ---
 
 **Electric Heater Room** - Your destination for live DJ sets and music archives.
-
