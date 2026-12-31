@@ -75,6 +75,15 @@
       "audio_set_key": "/flukiel/ehr-variety-time",
       "video_set_name": "EHR - Variety Hour",
       "video_set_key": "230027318_456239033"
+    },
+    {
+      "id": 7,
+      "title": "NYE 2026-2027",
+      "date": "2026-12-31",
+      "time": "19:00",
+      "location": "Online",
+      "description": "New Year's Eve live stream (Electric Heater Room).",
+      "type": "stream"
     }
   ]
 }
