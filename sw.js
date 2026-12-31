@@ -11,12 +11,12 @@
  *
  * Cache busting on deploy:
  * - Bump CACHE_VERSION below whenever you ship a new deploy. The old cache is deleted on
- *   activate, and the new service worker takes control immediately (skipWaiting + clients.claim)
- *   so users get the update on their very next navigation/reload without manually clearing
- *   site data.
+ *   activate.
+ * - The new service worker waits until the visitor presses "Refresh" on the update banner, or
+ *   until every open tab is closed, so a deploy never interrupts someone who is watching.
  */
 
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v3';
 const CACHE_NAME = `ehr-cache-${CACHE_VERSION}`;
 
 // Core "app shell" files needed to render the site. Cached eagerly on install.
@@ -42,15 +42,14 @@ const PRECACHE_URLS = [
 ];
 
 /**
- * Install: pre-cache the app shell and activate the new worker immediately
- * instead of waiting for all tabs to close.
+ * Install: pre-cache the app shell. Deliberately does not call skipWaiting();
+ * see the SKIP_WAITING message handler below.
  */
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches
             .open(CACHE_NAME)
             .then((cache) => cache.addAll(PRECACHE_URLS))
-            .then(() => self.skipWaiting())
             .catch((error) => {
                 console.error('[SW] Precaching failed:', error);
             })
@@ -59,7 +58,7 @@ self.addEventListener('install', (event) => {
 
 /**
  * Activate: delete any caches from previous versions and take control of
- * open pages right away so updates apply without needing a manual refresh loop.
+ * open pages. Taking control does not reload them.
  */
 self.addEventListener('activate', (event) => {
     event.waitUntil(

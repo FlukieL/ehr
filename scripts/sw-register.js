@@ -12,6 +12,12 @@
 const SW_URL = '/sw.js';
 
 /**
+ * Whether the visitor has pressed "Refresh" on the update banner
+ * @type {boolean}
+ */
+let refreshRequested = false;
+
+/**
  * Registers the service worker and wires up update detection.
  *
  * @example
@@ -61,15 +67,14 @@ function registerServiceWorker() {
         }
     });
 
-    // Once the new service worker takes control, reload so the page uses
-    // the freshest assets/scripts consistently (avoids mixed old/new versions).
-    let refreshing = false;
+    // Reload once the new service worker takes control, but only if the visitor
+    // asked for it. A first visit also triggers this event, and so does pressing
+    // "Refresh" in another tab; neither should interrupt what is playing here.
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (refreshing) {
-            return;
+        if (refreshRequested) {
+            refreshRequested = false;
+            window.location.reload();
         }
-        refreshing = true;
-        window.location.reload();
     });
 }
 
@@ -124,7 +129,11 @@ function notifyUpdateAvailable(registration) {
     refreshButton.addEventListener('click', () => {
         const waitingWorker = registration.waiting;
         if (waitingWorker) {
+            refreshRequested = true;
             waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+        } else {
+            // Already activated from another tab, so a plain reload is enough.
+            window.location.reload();
         }
         banner.remove();
     });

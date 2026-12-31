@@ -83,47 +83,6 @@ export function playRandomAnimation() {
 }
 
 /**
- * Fixed breakpoint width for switching to mobile layout
- * Below this width, navigation will use mobile grid layout
- * @type {number}
- */
-const MOBILE_LAYOUT_BREAKPOINT = 1100;
-
-/**
- * Automatically switches to mobile mode based on window width
- * Uses a fixed breakpoint to prevent flickering
- * 
- * @private
- */
-function handleNavigationOverflow() {
-    const header = document.querySelector('.header');
-    
-    if (!header) {
-        return;
-    }
-    
-    // Below 768px, always use mobile mode (handled by CSS media query)
-    if (window.innerWidth <= 768) {
-        return; // Don't interfere with CSS mobile mode
-    }
-    
-    // Between 769px and breakpoint, use mobile grid layout
-    // Above breakpoint, use desktop layout
-    const shouldBeCollapsed = window.innerWidth < MOBILE_LAYOUT_BREAKPOINT;
-    const isCurrentlyCollapsed = header.classList.contains('collapsed');
-    
-    // Only change state if it's different
-    if (shouldBeCollapsed !== isCurrentlyCollapsed) {
-        if (shouldBeCollapsed) {
-            header.classList.add('collapsed');
-        } else {
-            header.classList.remove('collapsed');
-        }
-    }
-}
-
-
-/**
  * Initialises logo animations
  * 
  * Sets up:
@@ -156,52 +115,21 @@ export function initLogoAnimations() {
         e.preventDefault();
         playRandomAnimation();
         
-        // Toggle header collapse/expand on mobile devices only
-        // (Above 768px, collapse is handled automatically by overflow detection)
-        if (isMobileDevice()) {
+        // Only the stacked phone menu can be collapsed; every other layout
+        // keeps the menu visible on a single row
+        if (usesStackedMenu()) {
             toggleHeaderCollapse();
         }
     });
 
-    // Set up navigation layout switching based on window width
+    // Never leave the menu hidden after rotating or resizing out of the stacked layout
     const header = document.querySelector('.header');
-    
+
     if (header) {
-        // On mobile landscape, start with header collapsed by default
-        if (isMobileLandscape()) {
-            header.classList.add('collapsed');
-        }
-        
-        // Check on initial load
-        handleNavigationOverflow();
-        
-        // Check on window resize with debounce
-        let resizeTimeout;
-        let previousWidth = window.innerWidth;
-        let previousHeight = window.innerHeight;
         window.addEventListener('resize', () => {
-            clearTimeout(resizeTimeout);
-            resizeTimeout = setTimeout(() => {
-                const currentWidth = window.innerWidth;
-                const currentHeight = window.innerHeight;
-                const wasMobileLandscape = previousWidth <= 768 && previousWidth > previousHeight;
-                const isNowMobileLandscape = isMobileLandscape();
-                
-                // If switching to mobile landscape, ensure collapsed state
-                if (isNowMobileLandscape && !wasMobileLandscape) {
-                    header.classList.add('collapsed');
-                }
-                // If switching from mobile landscape to portrait, expand header
-                else if (wasMobileLandscape && !isNowMobileLandscape && isMobileDevice()) {
-                    header.classList.remove('collapsed');
-                }
-                
-                // Handle desktop overflow (only runs above 768px)
-                handleNavigationOverflow();
-                
-                previousWidth = currentWidth;
-                previousHeight = currentHeight;
-            }, 100); // Simple debounce for resize events
+            if (!usesStackedMenu()) {
+                header.classList.remove('collapsed');
+            }
         });
     }
 
@@ -222,36 +150,15 @@ export function stopLogoAnimations() {
 }
 
 /**
- * Checks if the current device is a mobile device
- * Matches CSS media query: (max-width: 768px) or (orientation: landscape) and (max-height: 768px)
+ * Checks if the menu is stacked below the logo (narrow screens, except phones on their side)
+ * Matches the breakpoints in styles/main.css
  * 
- * @returns {boolean} True if mobile device, false otherwise
+ * @returns {boolean} True if the stacked menu is in use, false otherwise
  * @private
  */
-function isMobileDevice() {
-    // Portrait mobile: width <= 768px
-    // Landscape mobile: height <= 768px (catches mobile devices in landscape)
-    return window.innerWidth <= 768 || (window.innerHeight <= 768 && window.innerWidth > window.innerHeight);
-}
-
-/**
- * Checks if the device is in landscape/horizontal orientation
- * 
- * @returns {boolean} True if landscape, false if portrait
- * @private
- */
-function isLandscape() {
-    return window.innerWidth > window.innerHeight;
-}
-
-/**
- * Checks if the device is mobile and in landscape orientation
- * 
- * @returns {boolean} True if mobile landscape, false otherwise
- * @private
- */
-function isMobileLandscape() {
-    return isMobileDevice() && isLandscape();
+function usesStackedMenu() {
+    return window.matchMedia('(max-width: 768px)').matches
+        && !window.matchMedia('(orientation: landscape) and (max-height: 500px)').matches;
 }
 
 /**
