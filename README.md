@@ -124,6 +124,19 @@ The project includes a GitHub Actions workflow for automatic deployment to GitHu
 2. Ensure the server supports serving static files
 3. Update the Twitch chat embed `parent` parameter in `scripts/chat-init.js` if needed (it auto-detects the hostname)
 
+## Stream Overlays
+
+### 202 6 7
+`overlay/67.html` is an optional 1920x1080 overlay with a still "202" and a 6 and 7 that move up and down in turn, leaving a gap for someone on webcam to do the meme.
+
+1. In OBS, add a **Browser** source using `https://ehr.lukeharper.co.uk/overlay/67.html`, or tick **Local file** and choose `overlay/67.html`.
+2. Set the width to `1920` and the height to `1080`, and place the source above the webcam.
+3. To adjust it, add any of these to the source's **Custom CSS** box:
+
+```css
+:root { --size: 340px; --gap: 560px; --travel: 130px; --beat: 0.5s; --shift-x: 0px; --shift-y: 60px; }
+```
+
 ## Utility Scripts
 
 ### Fetching Content

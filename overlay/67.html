@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <title>EHR 202 6 7 Overlay</title>
+    <!--
+        OBS: add a Browser source at 1920 x 1080 and place it above the webcam.
+        To adjust it, paste any of the variables below into the source's
+        "Custom CSS" box, for example:
+        :root { --gap: 700px; --beat: 0.4s; }
+    -->
+    <style>
+        :root {
+            --size: 340px;      /* Height of the digits */
+            --gap: 560px;       /* Space between the 6 and the 7, for the person on webcam */
+            --travel: 130px;    /* How far the 6 and 7 move above and below the "202" */
+            --beat: 0.5s;       /* Time for one move up or down */
+            --shift-x: 0px;     /* Move everything right (or left, if negative) */
+            --shift-y: 60px;    /* Move everything down (or up, if negative) */
+
+            --text-primary: #FFFFFF;
+            --accent-orange: #FF6B35;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: transparent;
+            overflow: hidden;
+            width: 1920px;
+            height: 1080px;
+        }
+
+        .year {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: translate(var(--shift-x), var(--shift-y));
+            font-size: var(--size);
+            font-weight: 900;
+            line-height: 1;
+            white-space: nowrap;
+            color: var(--text-primary);
+            /* Dark outline keeps the digits readable over any webcam picture */
+            -webkit-text-stroke: 0.06em #000000;
+            paint-order: stroke fill;
+            text-shadow: 0 0 0.12em rgba(255, 107, 53, 0.8);
+        }
+
+        .six,
+        .seven {
+            color: var(--accent-orange);
+            animation: six-seven var(--beat) ease-in-out infinite alternate;
+            will-change: transform;
+        }
+
+        .six {
+            margin-left: 0.1em;
+        }
+
+        .seven {
+            margin-left: var(--gap);
+            /* Same movement, played in reverse, so the 7 rises as the 6 falls */
+            animation-direction: alternate-reverse;
+        }
+
+        @keyframes six-seven {
+            from {
+                transform: translateY(calc(var(--travel) * -1));
+            }
+            to {
+                transform: translateY(var(--travel));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="year">
+        <span>202</span>
+        <span class="six">6</span>
+        <span class="seven">7</span>
+    </div>
+</body>
+</html>
